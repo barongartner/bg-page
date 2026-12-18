@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Baron Gartner</title>
+<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f9fa;
+font-family:"Linux Libertine",Georgia,serif;color:#54595d;font-size:20px}</style></head>
+<body>Loading…
+<script>
+var CFG={"salt": "BYx6hIwKnS56yyGd1/oM1A==", "iter": 150000};
+(function(){
+ var raw=localStorage.getItem('bg_k'),p=new URLSearchParams(location.search).get('p');
+ if(!raw||!/^(main|hidden)$/.test(p||'')){location.replace('index.html');return;}
+ var kb=Uint8Array.from(atob(raw),function(c){return c.charCodeAt(0);});
+ Promise.all([crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']),fetch(p+'.bin').then(function(r){return r.arrayBuffer();})])
+ .then(function(a){var b=new Uint8Array(a[1]);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},a[0],b.slice(12));})
+ .then(function(d){var h=new TextDecoder().decode(d);document.open();document.write(h);document.close();})
+ .catch(function(){localStorage.removeItem('bg_k');location.replace('index.html');});
+})();
+</script></body></html>

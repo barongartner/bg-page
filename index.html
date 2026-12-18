@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Baron Gartner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f9fa;color:#202122;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Lato,Helvetica,Arial,sans-serif;padding:24px}
+.wrap{width:100%;max-width:440px}
+.mark{font-family:"Linux Libertine","Georgia","Times",serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#54595d;text-align:center;margin-bottom:14px}
+.card{background:#fff;border:1px solid #c8ccd1;border-radius:2px;padding:34px 30px 28px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h1{font-family:"Linux Libertine","Georgia","Times",serif;font-weight:400;font-size:32px;line-height:1.2;margin:0 0 6px;border-bottom:1px solid #a2a9b1;padding-bottom:8px}
+.sub{color:#54595d;font-size:14px;margin:10px 0 22px;line-height:1.5}
+input{width:100%;font-size:16px;padding:10px 12px;border:1px solid #a2a9b1;border-radius:2px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:#36c;box-shadow:inset 0 0 0 1px #36c}
+button{width:100%;margin-top:12px;font-size:16px;font-weight:700;padding:10px 12px;border:0;border-radius:2px;background:#36c;color:#fff;cursor:pointer}
+button:hover{background:#447ff5}button:disabled{background:#a2a9b1;cursor:default}
+.err{color:#d33;font-size:14px;min-height:20px;margin-top:10px}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pick{display:block;text-decoration:none;color:inherit;border:1px solid #c8ccd1;border-radius:2px;padding:16px 18px;margin-top:12px;transition:border-color .15s,background .15s}
+.pick:hover{border-color:#36c;background:#f6f9ff}
+.pick b{display:block;font-family:"Linux Libertine","Georgia","Times",serif;font-weight:400;font-size:21px;color:#36c;margin-bottom:4px}
+.pick span{font-size:14px;color:#54595d;line-height:1.45}
+.foot{text-align:center;margin-top:16px;font-size:13px}.foot a{color:#54595d}
+.hide{display:none}
+</style></head><body>
+<div class="wrap">
+ <div class="mark">The Free Encyclopedia &middot; Private Edition</div>
+ <div class="card" id="login">
+  <h1>Baron Gartner</h1>
+  <p class="sub">These pages are private. Enter the password to read them.</p>
+  <form id="f"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" autofocus>
+  <button id="go">Continue</button><div class="err" id="err"></div></form>
+ </div>
+ <div class="card hide" id="menu">
+  <h1>Baron Gartner</h1>
+  <p class="sub">Pick a page.</p>
+  <a class="pick" href="view.html?p=main"><b>Baron Gartner</b><span>The main article. His life, family, hockey and everything in between, with photos.</span></a>
+  <a class="pick" href="view.html?p=hidden"><b>The hidden record of Baron Gartner</b><span>The same life rebuilt from camera clocks, photo counters, weather logs and box scores.</span></a>
+  <div class="foot"><a href="#" id="lock">Lock</a></div>
+ </div>
+</div>
+<script>
+var CFG={"salt": "BYx6hIwKnS56yyGd1/oM1A==", "iter": 150000};
+function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+function tryKey(raw){return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']).then(function(k){
+  return fetch('check.bin',{cache:'no-store'}).then(function(r){return r.arrayBuffer();}).then(function(a){var b=new Uint8Array(a);
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));});});}
+function menu(){document.getElementById('login').classList.add('hide');document.getElementById('menu').classList.remove('hide');}
+var saved=localStorage.getItem('bg_k');
+if(saved){tryKey(b64(saved)).then(menu,function(){localStorage.removeItem('bg_k');});}
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();
+  var btn=document.getElementById('go'),err=document.getElementById('err'),card=document.getElementById('login');
+  btn.disabled=true;btn.textContent='Checking…';err.textContent='';
+  crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('pw').value),'PBKDF2',false,['deriveBits'])
+  .then(function(pk){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(CFG.salt),iterations:CFG.iter},pk,256);})
+  .then(function(bits){var raw=new Uint8Array(bits);return tryKey(raw).then(function(){
+     localStorage.setItem('bg_k',btoa(String.fromCharCode.apply(null,raw)));menu();});})
+  .catch(function(){err.textContent='Wrong password.';card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');})
+  .then(function(){btn.disabled=false;btn.textContent='Continue';});
+});
+document.getElementById('lock').addEventListener('click',function(e){e.preventDefault();localStorage.removeItem('bg_k');location.reload();});
+</script></body></html>
